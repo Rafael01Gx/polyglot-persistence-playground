@@ -1,0 +1,68 @@
+sequenceDiagram
+    autonumber
+    box Ingestão e Processamento de Feedbacks
+    participant Client as Usuário
+    participant FeedbackController
+    participant FeedbackRegistration
+    participant MySQL as MySQL
+    participant OutboxPublisher as OutboxEventPublisher
+    participant RabbitMQ
+    participant FeedbackConsumer as FeedbackReceivedEventConsumer
+    participant SentimentsService as FeedbackSentimentsRegistration
+    participant SentimentsConsumer as FeedbackSentimentsAnalyzedEventConsumer
+    participant TopicsService as FeedbackTopicsRegistration
+    participant FeedbackWithSentimentsAndTopicsEventConsumer as FeedbackWithSentimentsAndTopicsEventConsumer
+    end
+
+    box Acompanhamento pelo Analista de Dados
+    participant Dashboard as DashboardController
+    participant Analista as Analista de Dados
+    end 
+
+    Client->>FeedbackController: POST /feedbacks
+    FeedbackController->>FeedbackRegistration: registerFeedback
+
+    Note over FeedbackController,FeedbackRegistration: Transação 1 início
+    FeedbackRegistration->>MySQL: save feedback raw data
+    FeedbackRegistration->>MySQL: save FEEDBACK_RECEIVED event
+    Note over FeedbackController,FeedbackRegistration: Transação 1 commit
+    
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox begin
+    OutboxPublisher->>MySQL: claim batch
+    OutboxPublisher->>RabbitMQ: publish FEEDBACK_RECEIVED
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox commit
+
+    RabbitMQ->>FeedbackConsumer: deliver FEEDBACK_RECEIVED
+    Note over FeedbackConsumer, SentimentsService: Transação 2 início
+    FeedbackConsumer->>SentimentsService: analyzeAndRegister
+    SentimentsService->>MySQL: save sentiments analysis results
+    SentimentsService->>MySQL: save SENTIMENTS_ANALYZED event
+    Note over FeedbackConsumer, SentimentsService: Transação 2 commit
+    FeedbackConsumer->>RabbitMQ: ACK message
+    
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox begin
+    OutboxPublisher->>MySQL: claim batch
+    OutboxPublisher->>RabbitMQ: publish SENTIMENTS_ANALYZED
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox commit
+
+    RabbitMQ->>SentimentsConsumer: deliver SENTIMENTS_ANALYZED
+    Note over SentimentsConsumer,TopicsService: Transação 3 início
+    SentimentsConsumer->>TopicsService: classifyAndRegister
+    TopicsService->>MySQL: save classified topics results
+    TopicsService->>MySQL: save SENTIMENTS_ANALIZED_AND_TOPICS_CLASSIFIED event
+    Note over SentimentsConsumer,TopicsService: Transação 3 commit
+    SentimentsConsumer->>RabbitMQ: ACK message
+
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox begin
+    OutboxPublisher->>MySQL: claim batch
+    OutboxPublisher->>RabbitMQ: publish SENTIMENTS_ANALYZED_AND_TOPICS_CLASSIFIED
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox commit
+    
+    RabbitMQ->>FeedbackWithSentimentsAndTopicsEventConsumer: deliver SENTIMENTS_ANALYZED_AND_TOPICS_CLASSIFIED
+    FeedbackWithSentimentsAndTopicsEventConsumer-->>Dashboard: publish domain event
+    
+    Dashboard->>Dashboard: SSE event feedback-processed
+    Dashboard-->>Analista: SSE event feedback-processed
+
+    FeedbackWithSentimentsAndTopicsEventConsumer->>RabbitMQ: ACK message
+    

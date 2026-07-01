@@ -1,0 +1,19 @@
+flowchart TD
+    Start([Início]) --> Input[Usuário do App envia o feedback via API]
+    Input --> Sentiment[Análise de Sentimentos]
+    
+    Sentiment --> ResultSentiment[Resultado: Polaridade e Score]
+    ResultSentiment --> Topics[Classificação de Tópicos]
+    
+    Topics --> ResultTopics[Resultado: Categorias]
+    ResultTopics --> Aggregate[Agregar Resultados]
+    Aggregate --> Store[Armazenar no Banco de Dados]
+
+    Store --> Output[Notificar Dashboard]
+    Output --> Dashboard{Dashboard}
+    
+    Dashboard --> Admin[Visualização para Administradores]
+    Dashboard --> Analyst[Visualização para Analistas]
+    
+    Admin --> End([Fim])
+    Analyst --> End

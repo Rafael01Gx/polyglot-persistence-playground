@@ -1,0 +1,105 @@
+[
+  {
+    "id": "usabilidade",
+    "nome": "Usabilidade",
+    "descricao": "Facilidade de navegação e clareza da interface",
+    "palavrasChave": [
+      "usabilidade",
+      "interface",
+      "navegação",
+      "navegacao",
+      "layout",
+      "visual",
+      "elementos",
+      "campos",
+      "campo",
+      "botão",
+      "botao",
+      "botões",
+      "botoes",
+      "tela"
+    ]
+  },
+  {
+    "id": "desempenho",
+    "nome": "Desempenho do App",
+    "descricao": "Velocidade, estabilidade e desempenho geral do aplicativo",
+    "palavrasChave": [
+      "desempenho",
+      "velocidade",
+      "load",
+      "carga",
+      "performance",
+      "lento",
+      "lenta"
+    ]
+  },
+  {
+    "id": "geolocalizacao",
+    "nome": "Geolocalização",
+    "descricao": "Informações sobre a utilização do GPS",
+    "palavrasChave": [
+      "geolocalizacao",
+      "gps",
+      "mapa",
+      "posicao",
+      "posição"
+    ]
+  },
+  {
+    "id": "envio_evidencias",
+    "nome": "Envio de Evidências",
+    "descricao": "Informações sobre o envio de fotos e arquivos",
+    "palavrasChave": [
+      "envio de evidência",
+      "envio de evidencia",
+      "envio de evidências",
+      "envio de foto",
+      "envio de imagem",
+      "envio de imagens",
+      "upload de foto",
+      "upload de imagem",
+      "upload de imagens"
+    ]
+  },
+  {
+    "id": "fluxo_auditoria",
+    "nome": "Fluxo de Auditoria",
+    "descricao": "Informações sobre a sequência ou lógica do processo de auditoria",
+    "palavrasChave": [
+      "fluxo de auditoria",
+      "passos da auditoria",
+      "etapas da auditoria",
+      "sequência da auditoria",
+      "salvar progresso",
+      "voltar etapa"
+    ]
+  },
+  {
+    "id": "comunicacao_app",
+    "nome": "Comunicação do App",
+    "descricao": "Informações sobre envio de mensagens, avisos e alertas do sistema durante a auditoria",
+    "palavrasChave": [
+      "mensagem",
+      "alerta",
+      "notificação",
+      "notificacao",
+      "confirmação",
+      "confirmacao",
+      "mensagem"
+    ]
+  },
+  {
+    "id": "geral",
+    "nome": "Experiência Geral",
+    "descricao": "Impressões gerais sobre o uso do aplicativo",
+    "palavrasChave": [
+      "experiencia",
+      "app",
+      "uso",
+      "satisfação",
+      "satisfacao",
+      "intuitivo"
+    ]
+  }
+]

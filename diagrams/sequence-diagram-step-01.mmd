@@ -1,0 +1,20 @@
+sequenceDiagram
+    title Ingestão e Processamento de Feedbacks
+
+    autonumber
+    box
+    participant Client as Usuário
+    participant FeedbackController
+    participant FeedbackRegistration
+    participant MySQL as MySQL
+    end
+
+    
+    Client->>FeedbackController: POST /feedbacks
+    FeedbackController->>FeedbackRegistration: registerFeedback
+
+    Note over FeedbackController,FeedbackRegistration: Transaction: begin
+    FeedbackRegistration->>MySQL: save feedback raw data
+    FeedbackRegistration->>MySQL: save FEEDBACK_RECEIVED event
+    Note over FeedbackController,FeedbackRegistration: Transaction: commit
+    

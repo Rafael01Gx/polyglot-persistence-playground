@@ -1,0 +1,14 @@
+graph LR
+
+    Usuario[Usuário]
+    PolyAnalyzerApplication[PolyAnalyzer Application]
+    MySQL[MySQL Database]
+    RabbitMQ[RabbitMQ Broker]
+    Dashboard[Dashboard Web Application]
+    Analista[Analista de Dados] 
+
+    Usuario -->|submete feedback| PolyAnalyzerApplication
+    PolyAnalyzerApplication -->|persiste dados e outbox| MySQL
+    PolyAnalyzerApplication -->|publica e consome eventos| RabbitMQ
+    PolyAnalyzerApplication -->|REST API + SSE| Dashboard
+    Analista -->|visualiza| Dashboard

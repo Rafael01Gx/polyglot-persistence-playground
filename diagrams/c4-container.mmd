@@ -1,0 +1,19 @@
+graph TB
+  subgraph PolyAnalyzerSystem[ PolyAnalyzer System ]
+    WEB[ Web Browser - Dashboard HTML/JS ]
+    API[ Spring Boot Application <br/> Java 21 ]
+    DB[( MySQL Database <br/> Feedbacks Scores <br/> Topics <br/> Outbox )]
+    MQ[ RabbitMQ - Message Broker ]
+  end
+  
+  USER[Usuário] -->|Submete feedback| API
+  Analista[ Analista de dados ] -->|Acessa dashboard| WEB
+  API -->|Queries e Persiste transações com outbox| DB
+  API -->|Publica eventos via scheduler| MQ
+  API -->|Consome eventos assíncronos| MQ
+  WEB -->|REST API + SSE| API
+  
+  style API fill:#7c5cff,color:#fff
+  style DB fill:#3dd9b6,color:#000
+  style WEB fill:#ff8a5b,color:#fff
+  style MQ fill:#ff6600,color:#fff

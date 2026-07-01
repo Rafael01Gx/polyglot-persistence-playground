@@ -1,0 +1,16 @@
+sequenceDiagram
+    title Fluxo de Publicação de Eventos via Outbox Pattern
+    
+    autonumber
+
+    box
+    participant OutboxPublisher as OutboxEventPublisher
+    participant RabbitMQ
+    participant MySQL
+    end
+
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox begin
+    OutboxPublisher->>MySQL: claim batch
+    OutboxPublisher->>RabbitMQ: publish events
+    OutboxPublisher->>MySQL: mark events as published
+    Note over OutboxPublisher,RabbitMQ: Transaction outbox commit

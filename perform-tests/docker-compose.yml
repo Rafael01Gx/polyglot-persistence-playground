@@ -1,0 +1,66 @@
+services:
+  influxdb-dashboards:
+    image: influxdb:1.8
+    container_name: k6-influxdb-dashboards
+    ports:
+      - "8086:8086"
+    environment:
+      - INFLUXDB_DB=k6
+      - INFLUXDB_HTTP_AUTH_ENABLED=false
+      - INFLUXDB_ADMIN_USER=admin
+      - INFLUXDB_ADMIN_PASSWORD=admin
+    volumes:
+      - influxdb-data-dashboards:/var/lib/influxdb
+    networks:
+      - k6-network
+    restart: unless-stopped
+
+  influxdb-feedback-simulations:
+    image: influxdb:1.8
+    container_name: k6-influxdb-feedback-simulations
+    ports:
+      - "8087:8086"
+    environment:
+      - INFLUXDB_DB=k6
+      - INFLUXDB_HTTP_AUTH_ENABLED=false
+      - INFLUXDB_ADMIN_USER=admin
+      - INFLUXDB_ADMIN_PASSWORD=admin
+    volumes:
+      - influxdb-data-feedback-simulations:/var/lib/influxdb
+    networks:
+      - k6-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: k6-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - influxdb-dashboards
+      - influxdb-feedback-simulations
+    networks:
+      - k6-network
+    restart: unless-stopped
+
+volumes:
+  influxdb-data-dashboards:
+    driver: local
+  influxdb-data-feedback-simulations:
+    driver: local
+  grafana-data:
+    driver: local
+
+networks:
+  k6-network:
+    driver: bridge

@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+
+    box "Analise de Sentimentos de Feedbacks"
+    participant MySQL as MySQL
+    participant RabbitMQ
+    participant FeedbackConsumer as FeedbackReceivedEventConsumer
+    participant SentimentsService as FeedbackSentimentsRegistration
+    end
+
+ 
+    RabbitMQ->>FeedbackConsumer: deliver FEEDBACK_RECEIVED
+    Note over FeedbackConsumer, SentimentsService: Transaction: begin
+    FeedbackConsumer->>SentimentsService: analyzeAndRegister
+    SentimentsService->>MySQL: save sentiments analysis results
+    SentimentsService->>MySQL: save SENTIMENTS_ANALYZED event
+    Note over FeedbackConsumer, SentimentsService: Transaction: commit
+    FeedbackConsumer->>RabbitMQ: ACK message
+    

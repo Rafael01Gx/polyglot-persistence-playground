@@ -1,0 +1,68 @@
+# Java & Maven
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/
+.mvn/timing.properties
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+_dependency-reduced-pom.xml
+buildNumber.properties
+
+
+# IDEs
+# IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+# Eclipse
+.project
+.classpath
+.settings/
+
+# VS Code
+.vscode/
+.history/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Spring Boot
+*.pid
+*.pid.lock
+
+# Test & Coverage
+surefire-reports/
+failsafe-reports/
+.jacoco/
+jacoco.exec
+coverage/
+
+# Docker
+*.env
+.docker/
+**/docker/*.log
+**/docker/*.tmp
+
+# Node/yarn caches (for static assets if any)
+node_modules/
+.yarn/
+.pnpm-store/
+
+# Local override config
+application-local.yml
+application-local.properties
+
+# Misc
+*.swp
+*.swo
+*.zip

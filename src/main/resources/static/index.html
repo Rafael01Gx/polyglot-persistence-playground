@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-br" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PolyAnalyzer • Dashboard v2</title>
+  <style>
+    :root {
+      /* Light theme defaults */
+      --bg: #f6f7fb;
+      --text: #0f1220;
+      --muted: #55607a;
+      --card: #ffffff;
+      --border: #dfe5f0;
+      --accent: #bcc6e6;
+      --link: #2b3fda;
+      --tag-border: #bcc6e6;
+      --grid-line: rgba(0,0,0,0.08);
+      --legend-label: #2a2f45;
+      /* Series palette */
+      --c1: #7c5cff; --c2: #3dd9b6; --c3: #ff8a5b; --c4: #ffd166; --c5: #66b3ff; --c6: #ef6fff; --c7: #5cc77c; --c8: #ff6fbf;
+    }
+    :root[data-theme='dark'] {
+      --bg: #0f1220;
+      --text: #e9ecf1;
+      --muted: #9aa3c6;
+      --card: #12162a;
+      --border: #22263c;
+      --accent: #384061;
+      --link: #cfd8ff;
+      --tag-border: #384061;
+      --grid-line: rgba(255,255,255,0.08);
+      --legend-label: #cdd5f0;
+      /* keep same palette for contrast */
+      --c1: #7c5cff; --c2: #3dd9b6; --c3: #ff8a5b; --c4: #ffd166; --c5: #66b3ff; --c6: #ef6fff; --c7: #5cc77c; --c8: #ff6fbf;
+    }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'; margin: 0; background: var(--bg); color: var(--text); }
+    header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
+    header h1 { font-size: 18px; margin: 0; letter-spacing: 0.3px; }
+    header .pill { font-size: 12px; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 999px; }
+    main { padding: 24px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .kpi { grid-column: span 3; }
+    .kpi h3 { margin: 6px 0 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .kpi .value { font-size: 28px; font-weight: 700; }
+    .grid-1 { grid-column: span 1; }
+    .grid-2 { grid-column: span 2; }
+    .grid-3 { grid-column: span 3; }
+    .grid-4 { grid-column: span 4; }
+    .grid-5 { grid-column: span 5; }
+    .grid-6 { grid-column: span 6; }
+    .grid-12 { grid-column: 1 / -1; }
+    .font-me { font-size: medium !important; }
+    .feed { max-height: 300px; overflow: auto; }
+  .feed-item { border-bottom: 1px dashed var(--border); padding: 10px 0; }
+    .tag { display: inline-block; padding: 2px 8px; border: 1px solid var(--tag-border); border-radius: 999px; margin-right: 6px; font-size: 12px; color: var(--text); }
+    .tag-topic { background-color: #2b3fda; display: inline-block; padding: 2px 8px; border: 1px solid var(--tag-border); border-radius: 999px; margin-right: 6px; font-size: 12px; color: var(--text); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row { display: flex; align-items: center; gap: 12px; }
+    .controls { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    button, select { background: var(--bg); color: var(--text); border: 1px solid var(--accent); border-radius: 8px; padding: 6px 10px; }
+    a { color: var(--link); }
+    /* Chart sizing: let container control height; canvas fills it without distortion */
+    .chart { position: relative; width: 100%; height: 340px; }
+    .chart.tall { height: 420px; }
+    canvas { display: block; width: 100% !important; height: 100% !important; }
+  .footer { text-align: right; font-size: 12px; margin-top: 4px; color: var(--muted); }
+
+  /* Toggle switch */
+  .switch { position: relative; display: inline-block; width: 48px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .slider { position: absolute; cursor: pointer; inset: 0; background: var(--accent); border-radius: 999px; transition: background .2s ease; border: 1px solid var(--border); }
+  .switch .slider::before { content: "☀️"; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px; background: var(--card); border-radius: 50%; transition: transform .2s ease, background .2s ease; box-shadow: 0 1px 2px rgba(0,0,0,.25); font-size: 12px; line-height: 18px; text-align: center; }
+  .switch input:checked + .slider { background: var(--link); }
+  .switch input:checked + .slider::before { content: "🌙"; transform: translateX(22px); }
+
+  /* Toggle switch */
+  .switchSEE { position: relative; display: inline-block; width: 48px; height: 24px; }
+  .switchSEE input { opacity: 0; width: 0; height: 0; }
+  .switchSEE .slider { position: absolute; cursor: pointer; inset: 0; background: var(--accent); border-radius: 999px; transition: background .2s ease; border: 1px solid var(--border); }
+  .switchSEE .slider::before { content: "⏱️"; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px; background: var(--card); border-radius: 50%; transition: transform .2s ease, background .2s ease; box-shadow: 0 1px 2px rgba(0,0,0,.25); font-size: 12px; line-height: 18px; text-align: center; }
+  .switchSEE input:checked + .slider { background: var(--link); }
+  .switchSEE input:checked + .slider::before { content: "📡"; transform: translateX(22px); }
+
+  /* Time filter controls */
+  .time-filter { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .time-filter select, .time-filter input[type="datetime-local"] { 
+    background: var(--bg); 
+    color: var(--text); 
+    border: 1px solid var(--accent); 
+    border-radius: 6px; 
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .time-filter input[type="datetime-local"] {
+    max-width: 180px;
+  }
+  .time-filter-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .custom-range {
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .custom-range.active {
+    display: flex;
+  }
+
+
+    /* Basic responsiveness for narrow screens */
+    @media (max-width: 900px) {
+      .kpi { grid-column: span 6; }
+      .grid-6 { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PolyAnalyzer • Dashboard</h1>
+
+    <div class="controls">
+      <label for="dataSource" class="muted">Dados:</label>
+      <select id="dataSource">
+        <option value="api" selected>API</option>
+        <option value="mock">Mock</option>
+      </select>
+      
+      <label for="feedToggle" id="feedToggleLabel" class="muted">Polling:</label>
+      <label class="switchSEE" title="Use SSE">
+        <input id="feedToggle" type="checkbox" aria-label="Use SSE(OFF/ON)" />
+        <span class="slider"></span>
+      </label>
+      
+      <div class="time-filter">
+        <span class="time-filter-label">🕒 Período:</span>
+        <select id="timeFilterSelect">
+          <option value="all" selected>Todos</option>
+          <option value="30s">Últimos 30s</option>
+          <option value="1m">Último 1m</option>
+          <option value="5m">Últimos 5m</option>
+          <option value="10m">Últimos 10m</option>
+          <option value="15m">Últimos 15m</option>
+          <option value="30m">Últimos 30m</option>
+          <option value="1h">Última 1h</option>
+          <option value="custom">Personalizado...</option>
+        </select>
+        <div id="customRange" class="custom-range">
+          <input type="datetime-local" id="startTime" aria-label="Data/hora inicial" />
+          <span class="muted">até</span>
+          <input type="datetime-local" id="endTime" aria-label="Data/hora final" />
+        </div>
+      </div>
+      
+      <label for="themeToggle" class="muted">Tema:</label>
+      <label class="switch" title="Alternar tema">
+        <input id="themeToggle" type="checkbox" aria-label="Alternar tema (Dark/Light)" />
+        <span class="slider"></span>
+      </label>
+      
+      <button id="refreshBtn">Atualizar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis">
+      <div class="card kpi grid-3"><div class="value">KIPs Globais</div></div>
+      <div class="card kpi grid-3"><h3>Total de feedbacks</h3><div id="kpiGlobalTotal" class="value">—</div></div>
+      <div class="card kpi grid-3"><h3>Tópicos distintos</h3><div id="kpiGlobalTopics" class="value">—</div></div>
+      <div class="card kpi grid-3"><h3>Média % sentimentos</h3><div id="kpiGlobalAvg" class="value">—</div>
+      <div class="footer" id="kpiGlobalDuration">⏱ —</div></div>
+    </section>
+
+    <section class="kpis">
+      <div class="card kpi grid-4"><div class="value">KIPs do período</div><div id="kpiPeriodo" class="font-me muted"></div></div>
+      <div class="card kpi grid-3"><h3>Total de feedbacks</h3><div id="kpiTotal" class="value">—</div></div>
+      <div class="card kpi grid-2"><h3>Tópicos distintos</h3><div id="kpiTopics" class="value">—</div></div>
+      <div class="card kpi grid-3"><h3>Média % sentimentos</h3><div id="kpiAvg" class="value">—</div>
+      <div class="footer" id="kpiDuration">⏱ —</div>
+      </div>
+    </section>
+
+
+    <section class="card grid-6">
+      <div class="row"><h3>Distribuição de sentimentos</h3><span class="muted">média por tipo</span></div>
+      <div class="chart"><canvas id="sentimentsChart"></canvas></div>
+      <div class="footer" id="sentimentsDuration">⏱ —</div>
+    </section>
+
+    <section class="card grid-6">
+      <div class="row"><h3>Tópicos mais mencionados</h3><span class="muted">top 10</span></div>
+      <div class="chart"><canvas id="topicsChart"></canvas></div>
+      <div class="footer" id="topicsDuration">⏱ —</div>
+    </section>
+
+    <section class="card grid-12">
+      <div class="row"><h3>Tendência temporal</h3><span class="muted">média dia/minuto por sentimento</span></div>
+      <div class="chart tall"><canvas id="trendsChart"></canvas></div>
+      <div class="footer" id="trendsDuration">⏱ —</div>
+    </section>
+
+    <section class="card grid-12">
+      <div class="row"><h3>Últimos feedbacks</h3>
+          <span class="muted" id="feedDuration" >atualização via SSE</span>
+          <span id="sseStatus" class="muted"></span>
+      </div>
+      <div id="feed" class="feed"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

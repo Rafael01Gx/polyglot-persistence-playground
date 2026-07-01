@@ -1,0 +1,22 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB-K6-dashboards
+    type: influxdb
+    access: proxy
+    url: http://influxdb-dashboards:8086
+    database: k6
+    isDefault: false
+    editable: true
+    jsonData:
+      httpMode: GET
+
+  - name: InfluxDB-K6-feedback-simulations
+    type: influxdb
+    access: proxy
+    url: http://influxdb-feedback-simulations:8086
+    database: k6
+    isDefault: false
+    editable: true
+    jsonData:
+      httpMode: GET

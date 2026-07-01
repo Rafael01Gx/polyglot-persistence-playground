@@ -1,0 +1,41 @@
+services:
+
+  rabbitmq:
+    image: rabbitmq:4.3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"  # console
+    environment:
+      RABBITMQ_DEFAULT_USER: polyanalyzer
+      RABBITMQ_DEFAULT_PASS: polyanalyzer
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  mysql:
+    image: mysql:8.4
+    container_name: polyanalyzer-mysql
+    environment:
+      MYSQL_DATABASE: polyanalyzer
+      MYSQL_USER: polyanalyzer
+      MYSQL_PASSWORD: polyanalyzer
+      MYSQL_ROOT_PASSWORD: root
+      TZ: America/Sao_Paulo
+      LANG: pt_BR.UTF-8
+      LANGUAGE: pt_BR:pt
+      LC_ALL: pt_BR.UTF-8
+    ports:
+      - "3306:3306"
+    command:
+      - "--max_connections=5000"
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_0900_ai_ci"
+    volumes:
+      - mysql-large-data:/var/lib/mysql
+
+volumes:
+  rabbitmq-data:
+    driver: local
+  mysql-small-data:
+    driver: local
+  mysql-large-data:
+    driver: local

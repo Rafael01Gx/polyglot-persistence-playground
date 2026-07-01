@@ -1,0 +1,8 @@
+graph TB
+    A[ Dashboard HTML/JS ] -->|1. Carrega dados iniciais / pooling via REST| B[ DashboardController ]
+    A -->|2. Conecta via SSE| C[ /dashboard/stream ]
+    D[ Novo Feedback ] -->|POST| E[ FeedbackController ]
+    E -->|Processamento| F[ Pipeline Outbox + RabbitMQ ]
+    F -->|Evento Final| G[ DashboardStreamController ]
+    G -->|SSE Event| C
+    C -->|3. Atualiza UI| A

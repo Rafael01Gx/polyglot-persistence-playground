@@ -1,0 +1,62 @@
+spring: 
+  threads:
+    virtual:
+      enabled: true
+  application:
+    name: poly-analyzer
+  datasource:
+    url: jdbc:mysql://localhost:3306/polyanalyzer?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    ## Don't forget to not provide these credentials in production!
+    username: polyanalyzer
+    password: polyanalyzer
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 600
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+  flyway:
+    enabled: true
+  devtools:
+    restart:
+      enabled: true
+      additional-paths:
+        - src/main/java
+        - src/main/resources
+      additional-exclude:
+        - target/**
+      poll-interval: 1000 # ms
+      quiet-period: 400   # ms
+    livereload:
+      enabled: true
+  rabbitmq:
+    listener:
+      simple:
+        acknowledge-mode: auto
+        concurrency: 3
+        max-concurrency: 8
+        prefetch: 1
+    host: localhost
+    ## Don't forget to not provide these credentials in production!
+    username: polyanalyzer
+    password: polyanalyzer
+
+
+server:
+  port: 8080
+app:
+  messaging:
+    outbox-batch-size: 100
+    outbox-threshold-to-publish: 50
+    outbox-publisher-delay-ms: 1000
+    feedback-received-exchange: poly.feedback
+    feedback-received-queue: feedback.received.queue
+    feedback-received-routing-key: feedback.received.routing.key
+    sentiments-analyzed-exchange: poly.feedback
+    sentiments-analyzed-queue: sentiments.analyzed.queue
+    sentiments-analyzed-routing-key: sentiments.analyzed.routing.key
+    sentiments-analyzed-and-topics-classified-exchange: poly.feedback
+    sentiments-analyzed-and-topics-classified-queue: sentiments.analyzed.and.topics.classified.queue
+    sentiments-analyzed-and-topics-classified-routing-key: sentiments.analyzed.and.topics.classified.routing.key

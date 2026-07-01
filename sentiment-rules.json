@@ -1,0 +1,50 @@
+{
+  "POSITIVE": [
+    "ótimo",
+    "excelente",
+    "fácil",
+    "funciona bem",
+    "rápido",
+    "gostei",
+    "sucesso",
+    "intuitivo",
+    "satisfatório",
+    "bom"
+  ],
+  "NEGATIVE": [
+    "lento",
+    "lenta",
+    "trava",
+    "travou",
+    "travado",
+    "travando",
+    "demora",
+    "demorou",
+    "demorando",
+    "bug",
+    "ruim",
+    "horrível",
+    "horroroso",
+    "confuso",
+    "confusa",
+    "difícil",
+    "dificílimo",
+    "não funciona",
+    "falha",
+    "falhou",
+    "péssimo",
+    "péssima",
+    "erro"
+  ],
+  "NEUTRAL": [
+    "ok",
+    "regular",
+    "razoável",
+    "normal",
+    "adequado",
+    "adequada",
+    "funciona",
+    "funcionando",
+    "aceitável"
+  ]
+}

@@ -1,0 +1,27 @@
+sequenceDiagram
+
+    title Finalização de Processamento de Feedbacks
+ 
+    autonumber
+    box Finalização de Processamento de Feedbacks
+    participant RabbitMQ
+    participant FeedbackWithSentimentsAndTopicsEventConsumer as FeedbackWithSentimentsAndTopicsEventConsumer
+    end
+
+    box Acompanhamento pelo Analista de Dados
+    participant Dashboard as DashboardController
+    participant MySQL as MySQL
+    participant Analista as Analista de Dados
+    end 
+
+    RabbitMQ->>FeedbackWithSentimentsAndTopicsEventConsumer: deliver SENTIMENTS_ANALYZED_AND_TOPICS_CLASSIFIED
+    FeedbackWithSentimentsAndTopicsEventConsumer-->>Dashboard: publish ProcessedFeedback domain event
+    FeedbackWithSentimentsAndTopicsEventConsumer->>RabbitMQ: ACK message
+
+    Dashboard->>Dashboard: SSE event feedback-processed
+    Dashboard-->>Analista: SSE event feedback-processed
+
+    Dashboard->>MySQL: fetch processed feedback data
+    Dashboard-->>Analista: interval REST request to get feedback processed data
+ 
+    

@@ -1,0 +1,32 @@
+erDiagram
+    feedbacks {
+        id BINARY16 PK
+        comment VARCHAR4000 "NOT NULL"
+        submitted_at TIMESTAMP6 "NOT NULL"
+        sentiments_analyzed_at TIMESTAMP6 "NULL"
+        topics_classified_at TIMESTAMP6 "NULL"
+        processed_at TIMESTAMP6 "NULL"
+    }
+    feedbacks_sentiments_scores {
+        id BINARY16 PK
+        feedback_id BINARY16 FK "NOT NULL"
+        sentiment VARCHAR64 "NOT NULL"
+        percentage DECIMAL5_2 "NOT NULL"
+        processed_at TIMESTAMP6 "NOT NULL"
+    }
+    feedbacks_topics {
+        id BINARY16 PK
+        feedback_id BINARY16 FK "NOT NULL"
+        topic VARCHAR64 "NOT NULL"
+        processed_at TIMESTAMP6 "NOT NULL"
+    }
+    feedbacks ||--o{ feedbacks_sentiments_scores : has
+    feedbacks ||--o{ feedbacks_topics : has
+    
+    outbox {
+        id BINARY16 PK
+        event_type VARCHAR255 "NOT NULL"
+        payload LONGTEXT "NOT NULL"
+        occurred_at TIMESTAMP6 "NOT NULL"
+        published_at TIMESTAMP6 "NULL"
+    }

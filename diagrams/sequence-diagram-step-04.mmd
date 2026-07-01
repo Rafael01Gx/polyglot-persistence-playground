@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Classificação de Tópicos de Feedbacks
+    
+    autonumber
+    box 
+    participant MySQL as MySQL
+    participant RabbitMQ
+    participant SentimentsConsumer as SentimentsAnalyzedEventConsumer
+    participant TopicsService as FeedbackTopicsRegistration
+    end
+
+    RabbitMQ->>SentimentsConsumer: deliver SENTIMENTS_ANALYZED
+    Note over SentimentsConsumer,TopicsService: Transaction: begin
+    SentimentsConsumer->>TopicsService: classifyAndRegister
+    TopicsService->>MySQL: save classified topics results
+    TopicsService->>MySQL: save SENTIMENTS_ANALIZED_AND_TOPICS_CLASSIFIED event
+    Note over SentimentsConsumer,TopicsService: Transaction: commit
+    SentimentsConsumer->>RabbitMQ: ACK message
+
